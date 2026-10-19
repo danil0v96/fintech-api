@@ -99,9 +99,9 @@ public class AccountController {
     ) {
         try {
             Account account = accountService.create(
-                    request.getCbu(),
-                    request.getAlias(),
-                    request.getUserId()
+                    request.cbu(),
+                    request.alias(),
+                    request.userId()
             );
 
             return ResponseEntity

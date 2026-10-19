@@ -75,10 +75,10 @@ public class UserController {
     @ResponseStatus(HttpStatus.CREATED)
     public User createIndividual(@Valid @RequestBody CreateIndividualUserRequest request) {
         User user = new IndividualUser(
-                request.getName(),
-                request.getLastName(),
-                request.getEmail(),
-                request.getDocument()
+                request.name(),
+                request.lastName(),
+                request.email(),
+                request.document()
         );
 
         return userService.create(user);
@@ -96,9 +96,9 @@ public class UserController {
     @ResponseStatus(HttpStatus.CREATED)
     public User createLegalEntity(@Valid @RequestBody CreateLegalEntityUserRequest request) {
         User user = new LegalEntityUser(
-                request.getBusinessName(),
-                request.getEmail(),
-                request.getCuit()
+                request.businessName(),
+                request.email(),
+                request.cuit()
         );
 
         return userService.create(user);
