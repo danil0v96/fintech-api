@@ -65,13 +65,11 @@ public class AccountController {
             )
     })
     @GetMapping("/{id}")
-    public ResponseEntity<?> findById(@PathVariable Long id) {
+    public ResponseEntity<Account> findById(@PathVariable Long id) {
         try {
             return ResponseEntity.ok(accountService.findById(id));
         } catch (AccountNotFoundException exception) {
-            return ResponseEntity
-                    .status(HttpStatus.NOT_FOUND)
-                    .body(exception.getMessage());
+            return ResponseEntity.notFound().build();
         }
     }
 
@@ -94,7 +92,7 @@ public class AccountController {
             )
     })
     @PostMapping
-    public ResponseEntity<?> create(
+    public ResponseEntity<Account> create(
             @Valid @RequestBody CreateAccountRequest request
     ) {
         try {
@@ -114,7 +112,7 @@ public class AccountController {
         } catch (CbuAlreadyExistsException exception) {
             return ResponseEntity
                     .status(HttpStatus.CONFLICT)
-                    .body(exception.getMessage());
+                    .build();
         }
     }
 
@@ -133,14 +131,12 @@ public class AccountController {
             )
     })
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> softDeleteById(@PathVariable Long id) {
+    public ResponseEntity<Void> softDeleteById(@PathVariable Long id) {
         try {
             accountService.softDeleteById(id);
             return ResponseEntity.noContent().build();
         } catch (AccountNotFoundException exception) {
-            return ResponseEntity
-                    .status(HttpStatus.NOT_FOUND)
-                    .body(exception.getMessage());
+            return ResponseEntity.notFound().build();
         }
     }
 
@@ -159,14 +155,12 @@ public class AccountController {
             )
     })
     @DeleteMapping("/{id}/fisico")
-    public ResponseEntity<?> deleteById(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteById(@PathVariable Long id) {
         try {
             accountService.deleteById(id);
             return ResponseEntity.noContent().build();
         } catch (AccountNotFoundException exception) {
-            return ResponseEntity
-                    .status(HttpStatus.NOT_FOUND)
-                    .body(exception.getMessage());
+            return ResponseEntity.notFound().build();
         }
     }
 }

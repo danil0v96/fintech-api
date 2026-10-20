@@ -53,13 +53,11 @@ public class UserController {
             @ApiResponse(responseCode = "404", description = "El usuario no existe")
     })
     @GetMapping("/{id}")
-    public ResponseEntity<?> findById(@PathVariable Long id) {
+    public ResponseEntity<User> findById(@PathVariable Long id) {
         try {
             return ResponseEntity.ok(userService.findById(id));
         } catch (UserNotFoundException exception) {
-            return ResponseEntity
-                    .status(HttpStatus.NOT_FOUND)
-                    .body(exception.getMessage());
+            return ResponseEntity.notFound().build();
         }
     }
 
