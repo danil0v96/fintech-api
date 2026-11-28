@@ -3,11 +3,14 @@ package com.diplomatura.customer.service;
 import com.diplomatura.customer.dto.CreateIndividualCustomerRequest;
 import com.diplomatura.customer.dto.CreateLegalEntityCustomerRequest;
 import com.diplomatura.customer.dto.CustomerResponse;
+import com.diplomatura.customer.dto.UpdateIndividualCustomerRequest;
+import com.diplomatura.customer.dto.UpdateLegalEntityCustomerRequest;
 import com.diplomatura.customer.entity.Customer;
 import com.diplomatura.customer.entity.IndividualCustomer;
 import com.diplomatura.customer.entity.LegalEntityCustomer;
 import com.diplomatura.customer.enums.CustomerType;
 import com.diplomatura.customer.exception.CustomerNotFoundException;
+import com.diplomatura.customer.exception.CustomerTypeMismatchException;
 import com.diplomatura.customer.mapper.CustomerMapper;
 import com.diplomatura.customer.repository.CustomerRepository;
 import org.springframework.stereotype.Service;
@@ -45,5 +48,28 @@ public class CustomerService {
     public CustomerResponse createLegalEntity(CreateLegalEntityCustomerRequest request) {
         LegalEntityCustomer customer = new LegalEntityCustomer(request.businessName(), request.email(), request.cuit());
         return mapper.toResponse(repository.save(customer));
+    }
+
+    public CustomerResponse updateIndividual(Long id, UpdateIndividualCustomerRequest request) {
+        Customer customer = findEntityById(id);
+        if (!(customer instanceof IndividualCustomer individual)) {
+            throw new CustomerTypeMismatchException(id, CustomerType.INDIVIDUAL.name());
+        }
+        individual.setName(request.name());
+        individual.setLastName(request.lastName());
+        individual.setEmail(request.email());
+        individual.setDocument(request.document());
+        return mapper.toResponse(repository.save(individual));
+    }
+
+    public CustomerResponse updateLegalEntity(Long id, UpdateLegalEntityCustomerRequest request) {
+        Customer customer = findEntityById(id);
+        if (!(customer instanceof LegalEntityCustomer legal)) {
+            throw new CustomerTypeMismatchException(id, CustomerType.LEGAL_ENTITY.name());
+        }
+        legal.setBusinessName(request.businessName());
+        legal.setEmail(request.email());
+        legal.setCuit(request.cuit());
+        return mapper.toResponse(repository.save(legal));
     }
 }

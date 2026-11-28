@@ -3,6 +3,8 @@ package com.diplomatura.customer.controller;
 import com.diplomatura.customer.dto.CreateIndividualCustomerRequest;
 import com.diplomatura.customer.dto.CreateLegalEntityCustomerRequest;
 import com.diplomatura.customer.dto.CustomerResponse;
+import com.diplomatura.customer.dto.UpdateIndividualCustomerRequest;
+import com.diplomatura.customer.dto.UpdateLegalEntityCustomerRequest;
 import com.diplomatura.customer.enums.CustomerType;
 import com.diplomatura.customer.service.CustomerService;
 import jakarta.validation.Valid;
@@ -10,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -47,5 +50,17 @@ public class CustomerController {
     @ResponseStatus(HttpStatus.CREATED)
     public CustomerResponse createLegalEntity(@Valid @RequestBody CreateLegalEntityCustomerRequest request) {
         return service.createLegalEntity(request);
+    }
+
+    @PutMapping("/individuals/{id}")
+    public CustomerResponse updateIndividual(@PathVariable Long id,
+                                             @Valid @RequestBody UpdateIndividualCustomerRequest request) {
+        return service.updateIndividual(id, request);
+    }
+
+    @PutMapping("/legal-entities/{id}")
+    public CustomerResponse updateLegalEntity(@PathVariable Long id,
+                                              @Valid @RequestBody UpdateLegalEntityCustomerRequest request) {
+        return service.updateLegalEntity(id, request);
     }
 }
