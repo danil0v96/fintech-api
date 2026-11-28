@@ -1,5 +1,6 @@
 package com.diplomatura.customer.entity;
 
+import com.diplomatura.customer.enums.CustomerType;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
@@ -30,4 +31,5 @@ public class IndividualCustomer extends Customer {
     public void setLastName(String lastName) { this.lastName = lastName; }
     public String getDocument() { return document; }
     public void setDocument(String document) { this.document = document; }
+    @Override public CustomerType getCustomerType() { return CustomerType.INDIVIDUAL; }
 }

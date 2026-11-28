@@ -32,8 +32,10 @@ public class CustomerService {
     }
 
     public List<CustomerResponse> findAll(CustomerType type) {
-        List<Customer> customers = type == null ? repository.findAll() : repository.findByCustomerType(type);
-        return customers.stream().map(mapper::toResponse).toList();
+        return repository.findAll().stream()
+                .filter(customer -> type == null || customer.getCustomerType() == type)
+                .map(mapper::toResponse)
+                .toList();
     }
 
     public CustomerResponse findById(Long id) {

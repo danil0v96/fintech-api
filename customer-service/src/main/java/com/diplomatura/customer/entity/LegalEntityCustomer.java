@@ -1,5 +1,6 @@
 package com.diplomatura.customer.entity;
 
+import com.diplomatura.customer.enums.CustomerType;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
@@ -25,4 +26,5 @@ public class LegalEntityCustomer extends Customer {
     public void setBusinessName(String businessName) { this.businessName = businessName; }
     public String getCuit() { return cuit; }
     public void setCuit(String cuit) { this.cuit = cuit; }
+    @Override public CustomerType getCustomerType() { return CustomerType.LEGAL_ENTITY; }
 }

@@ -5,14 +5,13 @@ import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorColumn;
 import jakarta.persistence.DiscriminatorType;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
 @Entity
 @Table(name = "customers")
@@ -26,10 +25,6 @@ public abstract class Customer {
     @Column(nullable = false, unique = true, length = 150)
     private String email;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "customer_type", insertable = false, updatable = false)
-    private CustomerType customerType;
-
     protected Customer() {
     }
 
@@ -40,5 +35,6 @@ public abstract class Customer {
     public Long getId() { return id; }
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
-    public CustomerType getCustomerType() { return customerType; }
+    @Transient
+    public abstract CustomerType getCustomerType();
 }
