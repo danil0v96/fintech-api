@@ -3,6 +3,7 @@ package com.diplomatura.customer.controller;
 import com.diplomatura.customer.dto.CreateIndividualCustomerRequest;
 import com.diplomatura.customer.dto.CreateLegalEntityCustomerRequest;
 import com.diplomatura.customer.dto.CustomerResponse;
+import com.diplomatura.customer.dto.CustomerWithProductsResponse;
 import com.diplomatura.customer.dto.UpdateIndividualCustomerRequest;
 import com.diplomatura.customer.dto.UpdateLegalEntityCustomerRequest;
 import com.diplomatura.customer.enums.CustomerType;
@@ -38,6 +39,11 @@ public class CustomerController {
     @GetMapping("/{id}")
     public CustomerResponse findById(@PathVariable Long id) {
         return service.findById(id);
+    }
+
+    @GetMapping("/{id}/products")
+    public CustomerWithProductsResponse findWithProducts(@PathVariable Long id) {
+        return service.findWithProducts(id);
     }
 
     @PostMapping("/individuals")

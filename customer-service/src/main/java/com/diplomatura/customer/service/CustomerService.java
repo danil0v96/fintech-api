@@ -1,8 +1,10 @@
 package com.diplomatura.customer.service;
 
+import com.diplomatura.customer.client.ProductClient;
 import com.diplomatura.customer.dto.CreateIndividualCustomerRequest;
 import com.diplomatura.customer.dto.CreateLegalEntityCustomerRequest;
 import com.diplomatura.customer.dto.CustomerResponse;
+import com.diplomatura.customer.dto.CustomerWithProductsResponse;
 import com.diplomatura.customer.dto.UpdateIndividualCustomerRequest;
 import com.diplomatura.customer.dto.UpdateLegalEntityCustomerRequest;
 import com.diplomatura.customer.entity.Customer;
@@ -21,10 +23,12 @@ import java.util.List;
 public class CustomerService {
     private final CustomerRepository repository;
     private final CustomerMapper mapper;
+    private final ProductClient productClient;
 
-    public CustomerService(CustomerRepository repository, CustomerMapper mapper) {
+    public CustomerService(CustomerRepository repository, CustomerMapper mapper, ProductClient productClient) {
         this.repository = repository;
         this.mapper = mapper;
+        this.productClient = productClient;
     }
 
     public List<CustomerResponse> findAll(CustomerType type) {
@@ -34,6 +38,11 @@ public class CustomerService {
 
     public CustomerResponse findById(Long id) {
         return mapper.toResponse(findEntityById(id));
+    }
+
+    public CustomerWithProductsResponse findWithProducts(Long id) {
+        CustomerResponse customer = findById(id);
+        return new CustomerWithProductsResponse(customer, productClient.findByCustomerId(id));
     }
 
     public Customer findEntityById(Long id) {
