@@ -1,133 +1,130 @@
-# API Fintech
+# Ecosistema Fintech de Microservicios
 
-API REST desarrollada con Java y Spring Boot para administrar usuarios y cuentas fintech.
+Trabajo final desarrollado con Java y Spring Cloud. El sistema separa la gestión de clientes y productos financieros en servicios independientes, centraliza su configuración y utiliza Eureka para el descubrimiento.
 
-El proyecto permite registrar personas físicas y jurídicas, crear cuentas asociadas a esos usuarios, consultar la información almacenada y realizar borrados lógicos o físicos de cuentas.
+## Arquitectura
 
-## Tecnologías utilizadas
+```text
+                           ┌──────────────────┐
+                           │  config-server   │ :8888
+                           └────────┬─────────┘
+                                    │ configuración
+                  ┌─────────────────┼─────────────────┐
+                  ▼                 ▼                 ▼
+        ┌────────────────┐ ┌────────────────┐ ┌────────────────┐
+        │ eureka-server  │ │customer-service│ │product-service │
+        │     :8761      │ │     :8081      │ │     :8082      │
+        └────────────────┘ └───────┬────────┘ └───────▲────────┘
+                                    │      OpenFeign   │
+                                    └──────────────────┘
+```
+
+- **config-server:** lee las configuraciones centralizadas de `config-repo/` desde Git.
+- **eureka-server:** registra y descubre las instancias disponibles.
+- **customer-service:** administra clientes individuales y jurídicos.
+- **product-service:** administra productos financieros. `Product` es abstracta y `Account` es su primer subtipo.
+
+Cada servicio de negocio tiene su propia base. `product-service` guarda `customerId` como referencia externa, sin foreign key ni relación JPA con customer-service.
+
+## Tecnologías
 
 - Java 21
-- Spring Boot 4
-- Spring Web MVC
-- Spring Data JPA
-- Hibernate
-- MySQL
+- Spring Boot 4.1.1
+- Spring Cloud 2025.1.5
+- Spring Cloud Config, Eureka y OpenFeign
+- Spring Data JPA, Hibernate y MySQL
+- H2 para tests
+- JUnit 5, Mockito y MockMvc
+- Swagger/OpenAPI
 - Maven Wrapper
-- JUnit 5 y Mockito
-- Swagger / OpenAPI
 
-## Modelo del dominio
+## Requisitos y bases de datos
 
-### Usuarios
+Se necesita Java 21, Git y MySQL Server. Maven no requiere instalación separada.
 
-`User` es una clase abstracta que contiene los datos comunes de los usuarios. Tiene dos implementaciones:
-
-- `IndividualUser`: representa una persona física y contiene nombre, apellido y documento.
-- `LegalEntityUser`: representa una persona jurídica y contiene razón social y CUIT.
-
-La herencia se persiste mediante la estrategia `SINGLE_TABLE`. Todos los usuarios se guardan en la tabla `users` y la columna `user_type` permite distinguir entre `INDIVIDUAL` y `LEGAL_ENTITY`.
-
-### Cuentas
-
-Cada `Account` se relaciona con un `User`. Una cuenta se crea con:
-
-- Saldo inicial igual a cero.
-- Estado inicial `ACTIVE`.
-- Un CBU y un alias únicos.
-
-El borrado lógico conserva la cuenta y cambia su estado a `DEACTIVATED`. El borrado físico elimina definitivamente el registro.
-
-## Requisitos
-
-Antes de ejecutar el proyecto es necesario tener instalado:
-
-- Java 21
-- MySQL Server
-- MySQL Workbench, opcional pero recomendado
-- IntelliJ IDEA u otro IDE compatible con Maven
-
-No es necesario instalar Maven porque el proyecto incluye Maven Wrapper.
-
-## Configuración de MySQL
-
-Crear la base de datos desde MySQL Workbench:
+Ejecutar [database/create-databases.sql](database/create-databases.sql) o:
 
 ```sql
-CREATE DATABASE fintech_api;
+CREATE DATABASE IF NOT EXISTS customer_db;
+CREATE DATABASE IF NOT EXISTS product_db;
 ```
 
-La conexión se encuentra configurada en `src/main/resources/application.yml`:
-
-```yaml
-spring:
-  datasource:
-    url: jdbc:mysql://localhost:3306/fintech_api
-    username: root
-    password: ${DB_PASSWORD}
-```
-
-La contraseña no se guarda en el código. Debe configurarse mediante la variable de entorno `DB_PASSWORD`.
-
-En macOS o Linux:
+Configurar las credenciales sin guardarlas en Git:
 
 ```bash
+export DB_USERNAME=root
 export DB_PASSWORD="tu_contraseña"
 ```
 
-En PowerShell:
+Las URLs JDBC se encuentran en `config-repo/customer-service.yml` y `config-repo/product-service.yml`. Hibernate usa `ddl-auto: update` localmente. Los tests activan H2 y `create-drop` automáticamente.
 
-```powershell
-$env:DB_PASSWORD="tu_contraseña"
-```
+## Config Server y branches
 
-En IntelliJ IDEA también puede agregarse desde **Run > Edit Configurations > Environment variables**.
-
-Hibernate está configurado con `ddl-auto: update`, por lo que crea o actualiza las tablas al iniciar la aplicación.
-
-## Ejecución
-
-Desde la carpeta raíz del proyecto, ejecutar:
+Config Server consulta este mismo repositorio remoto y busca dentro de `config-repo/`. En `main` no hace falta indicar una etiqueta. Para probar una branch que ya fue publicada:
 
 ```bash
-./mvnw spring-boot:run
+export CONFIG_GIT_LABEL=codex/tp-final-microservicios
 ```
 
-En Windows:
+La branch debe existir en el repositorio remoto para que Config Server pueda clonarla. También se puede cambiar la URL del servidor mediante `CONFIG_SERVER_URL`.
 
-```powershell
-mvnw.cmd spring-boot:run
+## Compilación y tests
+
+```bash
+./mvnw clean verify
 ```
 
-También puede ejecutarse la clase `FintechApiApplication` desde IntelliJ IDEA.
+Las pruebas unitarias usan Mockito y las pruebas de persistencia usan H2. No necesitan MySQL, Eureka ni Config Server levantados.
 
-La aplicación se inicia en:
+## Orden de ejecución
 
-```text
-http://localhost:8080
-```
+Abrir una terminal por aplicación y respetar este orden:
 
-## Documentación Swagger
+1. Config Server
 
-Con la aplicación ejecutándose, la documentación interactiva se encuentra disponible en:
+   ```bash
+   ./mvnw -pl config-server spring-boot:run
+   ```
 
-```text
-http://localhost:8080/swagger-ui/index.html
-```
+2. Eureka Server
 
-## Endpoints
+   ```bash
+   ./mvnw -pl eureka-server spring-boot:run
+   ```
 
-### Usuarios
+3. Product Service
+
+   ```bash
+   ./mvnw -pl product-service spring-boot:run
+   ```
+
+4. Customer Service
+
+   ```bash
+   ./mvnw -pl customer-service spring-boot:run
+   ```
+
+## URLs útiles
+
+| Recurso | URL |
+|---|---|
+| Config de customer-service | `http://localhost:8888/customer-service/default` |
+| Eureka | `http://localhost:8761` |
+| Swagger Customer | `http://localhost:8081/swagger-ui/index.html` |
+| Swagger Product | `http://localhost:8082/swagger-ui/index.html` |
+
+## Customer Service
 
 | Método | Endpoint | Descripción |
 |---|---|---|
-| `GET` | `/usuarios` | Lista todos los usuarios |
-| `GET` | `/usuarios?tipo=INDIVIDUAL` | Lista las personas físicas |
-| `GET` | `/usuarios?tipo=LEGAL_ENTITY` | Lista las personas jurídicas |
-| `GET` | `/usuarios/{id}` | Busca un usuario por ID |
-| `POST` | `/usuarios/personas-fisicas` | Crea una persona física |
-| `POST` | `/usuarios/personas-juridicas` | Crea una persona jurídica |
-
-Ejemplo de persona física:
+| `GET` | `/customers` | Lista clientes |
+| `GET` | `/customers?type=INDIVIDUAL` | Filtra por tipo |
+| `GET` | `/customers/{id}` | Busca por ID |
+| `GET` | `/customers/{id}/products` | Compone cliente y productos mediante Feign |
+| `POST` | `/customers/individuals` | Crea una persona física |
+| `POST` | `/customers/legal-entities` | Crea una persona jurídica |
+| `PUT` | `/customers/individuals/{id}` | Actualiza una persona física |
+| `PUT` | `/customers/legal-entities/{id}` | Actualiza una persona jurídica |
 
 ```json
 {
@@ -138,86 +135,49 @@ Ejemplo de persona física:
 }
 ```
 
-Ejemplo de persona jurídica:
-
-```json
-{
-  "businessName": "Fintech SA",
-  "email": "contacto@fintech.com",
-  "cuit": "30712345678"
-}
-```
-
-### Cuentas
+## Product Service
 
 | Método | Endpoint | Descripción |
 |---|---|---|
-| `GET` | `/cuentas` | Lista todas las cuentas |
-| `GET` | `/cuentas/{id}` | Busca una cuenta por ID |
-| `POST` | `/cuentas` | Crea una cuenta asociada a un usuario |
-| `DELETE` | `/cuentas/{id}` | Realiza el borrado lógico y cambia el estado a `DEACTIVATED` |
-| `DELETE` | `/cuentas/{id}/fisico` | Elimina definitivamente una cuenta |
-
-Ejemplo de creación de cuenta:
+| `GET` | `/products` | Lista productos |
+| `GET` | `/products/{id}` | Busca por ID |
+| `GET` | `/products/customer/{customerId}` | Lista productos de un cliente |
+| `POST` | `/products/accounts` | Crea una cuenta |
+| `DELETE` | `/products/{id}` | Cambia el estado a `INACTIVE` |
+| `DELETE` | `/products/{id}/physical` | Elimina el registro definitivamente |
 
 ```json
 {
   "cbu": "1234567890123456789012",
-  "alias": "ana.fintech",
-  "userId": 1
+  "alias": "ana.microservicios",
+  "customerId": 1
 }
 ```
 
-## Manejo de errores
+## Errores
 
-El proyecto incluye excepciones personalizadas para los casos en que no se encuentra un usuario o una cuenta:
+Los dos servicios utilizan `@RestControllerAdvice` y devuelven un cuerpo uniforme:
 
-- `UserNotFoundException`
-- `AccountNotFoundException`
-
-Los controladores responden con `404 Not Found` cuando el recurso solicitado no existe. Los DTO utilizan validaciones para rechazar datos incorrectos con `400 Bad Request`.
-
-## Colección de Postman
-
-La colección lista para importar se encuentra en:
-
-```text
-postman/Fintech API.postman_collection.json
+```json
+{
+  "timestamp": "2026-11-28T20:00:00Z",
+  "status": 404,
+  "error": "Not Found",
+  "message": "No existe un cliente con el id: 99",
+  "path": "/customers/99"
+}
 ```
 
-Incluye todos los endpoints de usuarios y cuentas. Utiliza la variable de colección `baseUrl`, configurada con el valor `http://localhost:8080`.
+Se contemplan validaciones `400`, recursos inexistentes `404`, conflictos `409` e indisponibilidad de product-service `503`.
 
-## Tests
+## Postman
 
-Los servicios se prueban de manera unitaria utilizando JUnit 5 y Mockito.
+Importar [Fintech Microservices.postman_collection.json](postman/Fintech%20Microservices.postman_collection.json). La colección incluye:
 
-Para ejecutar los tests:
+- `customerBaseUrl=http://localhost:8081`
+- `productBaseUrl=http://localhost:8082`
+- Encadenamiento automático de `customerId` y `productId`
+- Flujo de creación, consulta, actualización, composición y eliminación
+- Casos de error 400, 404 y 409
 
-```bash
-./mvnw test
-```
-
-Los tests cubren, entre otros casos:
-
-- Consulta y creación de usuarios.
-- Personas físicas y jurídicas.
-- Filtrado de usuarios por tipo.
-- Consulta y creación de cuentas.
-- Usuario o cuenta inexistente.
-- Borrado lógico de una cuenta.
-- Borrado físico de una cuenta.
-
-## Estructura del proyecto
-
-```text
-src/main/java/com/diplomatura/fintech
-├── controller
-├── dto
-├── entity
-├── enums
-├── exception
-├── repository
-└── service
-```
-
-La aplicación está organizada por capas para separar las responsabilidades de presentación, lógica de negocio y persistencia.
+Para observar el caso 503, detener product-service y ejecutar `Cliente con productos`.
