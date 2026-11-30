@@ -63,7 +63,7 @@ Las URLs JDBC se encuentran en `config-repo/customer-service.yml` y `config-repo
 Config Server consulta este mismo repositorio remoto y busca dentro de `config-repo/`. En `main` no hace falta indicar una etiqueta. Para probar una branch que ya fue publicada:
 
 ```bash
-export CONFIG_GIT_LABEL=codex/tp-final-microservicios
+export CONFIG_GIT_LABEL=feature/tp-final-microservicios
 ```
 
 La branch debe existir en el repositorio remoto para que Config Server pueda clonarla. También se puede cambiar la URL del servidor mediante `CONFIG_SERVER_URL`.
