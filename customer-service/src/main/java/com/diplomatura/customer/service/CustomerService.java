@@ -14,6 +14,8 @@ import com.diplomatura.customer.enums.CustomerType;
 import com.diplomatura.customer.exception.CustomerNotFoundException;
 import com.diplomatura.customer.exception.CustomerTypeMismatchException;
 import com.diplomatura.customer.mapper.CustomerMapper;
+import com.diplomatura.customer.mapper.IndividualCustomerMapper;
+import com.diplomatura.customer.mapper.LegalEntityCustomerMapper;
 import com.diplomatura.customer.repository.CustomerRepository;
 import org.springframework.stereotype.Service;
 
@@ -23,11 +25,18 @@ import java.util.List;
 public class CustomerService {
     private final CustomerRepository repository;
     private final CustomerMapper mapper;
+    private final IndividualCustomerMapper individualMapper;
+    private final LegalEntityCustomerMapper legalEntityMapper;
     private final ProductClient productClient;
 
-    public CustomerService(CustomerRepository repository, CustomerMapper mapper, ProductClient productClient) {
+    public CustomerService(CustomerRepository repository, CustomerMapper mapper,
+                           IndividualCustomerMapper individualMapper,
+                           LegalEntityCustomerMapper legalEntityMapper,
+                           ProductClient productClient) {
         this.repository = repository;
         this.mapper = mapper;
+        this.individualMapper = individualMapper;
+        this.legalEntityMapper = legalEntityMapper;
         this.productClient = productClient;
     }
 
@@ -52,12 +61,12 @@ public class CustomerService {
     }
 
     public CustomerResponse createIndividual(CreateIndividualCustomerRequest request) {
-        IndividualCustomer customer = new IndividualCustomer(request.name(), request.lastName(), request.email(), request.document());
+        IndividualCustomer customer = individualMapper.toEntity(request);
         return mapper.toResponse(repository.save(customer));
     }
 
     public CustomerResponse createLegalEntity(CreateLegalEntityCustomerRequest request) {
-        LegalEntityCustomer customer = new LegalEntityCustomer(request.businessName(), request.email(), request.cuit());
+        LegalEntityCustomer customer = legalEntityMapper.toEntity(request);
         return mapper.toResponse(repository.save(customer));
     }
 
@@ -66,10 +75,7 @@ public class CustomerService {
         if (!(customer instanceof IndividualCustomer individual)) {
             throw new CustomerTypeMismatchException(id, CustomerType.INDIVIDUAL.name());
         }
-        individual.setName(request.name());
-        individual.setLastName(request.lastName());
-        individual.setEmail(request.email());
-        individual.setDocument(request.document());
+        individualMapper.updateEntity(individual, request);
         return mapper.toResponse(repository.save(individual));
     }
 
@@ -78,9 +84,7 @@ public class CustomerService {
         if (!(customer instanceof LegalEntityCustomer legal)) {
             throw new CustomerTypeMismatchException(id, CustomerType.LEGAL_ENTITY.name());
         }
-        legal.setBusinessName(request.businessName());
-        legal.setEmail(request.email());
-        legal.setCuit(request.cuit());
+        legalEntityMapper.updateEntity(legal, request);
         return mapper.toResponse(repository.save(legal));
     }
 }

@@ -1,5 +1,6 @@
 package com.diplomatura.product.mapper;
 
+import com.diplomatura.product.dto.CreateAccountRequest;
 import com.diplomatura.product.dto.ProductResponse;
 import com.diplomatura.product.entity.Account;
 import com.diplomatura.product.entity.Product;
@@ -26,6 +27,18 @@ class ProductMapperTest {
 
         assertEquals("ACCOUNT", response.type());
         assertEquals("ana.cuenta", response.alias());
+    }
+
+    @Test
+    void mapsAccountRequestToEntity() {
+        AccountMapper accountMapper = new AccountMapper();
+
+        Account account = accountMapper.toEntity(
+                new CreateAccountRequest("1234567890123456789012", "ana.cuenta", 1L));
+
+        assertEquals("1234567890123456789012", account.getCbu());
+        assertEquals("ana.cuenta", account.getAlias());
+        assertEquals(1L, account.getCustomerId());
     }
 
     @Test
