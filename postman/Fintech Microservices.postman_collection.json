@@ -1,0 +1,102 @@
+{
+  "info": {
+    "_postman_id": "8ba0f046-3e85-4fba-b4e8-17f683f9ff40",
+    "name": "Fintech Microservices",
+    "description": "Flujo de prueba para customer-service y product-service.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Customer Service",
+      "item": [
+        {
+          "name": "Crear cliente individual",
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Cliente creado', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('customerId', pm.response.json().id);"]}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"name\": \"Ana\",\n  \"lastName\": \"Pérez\",\n  \"email\": \"ana{{$timestamp}}@mail.com\",\n  \"document\": \"30{{$randomInt}}\"\n}", "options": {"raw": {"language": "json"}}},
+            "url": "{{customerBaseUrl}}/customers/individuals"
+          }
+        },
+        {
+          "name": "Crear cliente jurídico",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"businessName\": \"Fintech SA\",\n  \"email\": \"empresa{{$timestamp}}@mail.com\",\n  \"cuit\": \"30712345678\"\n}", "options": {"raw": {"language": "json"}}},
+            "url": "{{customerBaseUrl}}/customers/legal-entities"
+          }
+        },
+        {"name": "Listar clientes", "request": {"method": "GET", "url": "{{customerBaseUrl}}/customers"}},
+        {"name": "Filtrar clientes individuales", "request": {"method": "GET", "url": "{{customerBaseUrl}}/customers?type=INDIVIDUAL"}},
+        {"name": "Consultar cliente", "request": {"method": "GET", "url": "{{customerBaseUrl}}/customers/{{customerId}}"}},
+        {
+          "name": "Actualizar cliente individual",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"name\": \"Ana María\",\n  \"lastName\": \"Pérez\",\n  \"email\": \"ana.actualizada{{$timestamp}}@mail.com\",\n  \"document\": \"30111222\"\n}", "options": {"raw": {"language": "json"}}},
+            "url": "{{customerBaseUrl}}/customers/individuals/{{customerId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Product Service",
+      "item": [
+        {
+          "name": "Crear cuenta",
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Cuenta creada', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('productId', pm.response.json().id);"]}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"cbu\": \"1234567890123456789012\",\n  \"alias\": \"ana.microservicios\",\n  \"customerId\": {{customerId}}\n}", "options": {"raw": {"language": "json"}}},
+            "url": "{{productBaseUrl}}/products/accounts"
+          }
+        },
+        {"name": "Listar productos", "request": {"method": "GET", "url": "{{productBaseUrl}}/products"}},
+        {"name": "Consultar producto", "request": {"method": "GET", "url": "{{productBaseUrl}}/products/{{productId}}"}},
+        {"name": "Productos por cliente", "request": {"method": "GET", "url": "{{productBaseUrl}}/products/customer/{{customerId}}"}},
+        {"name": "Desactivar producto", "request": {"method": "DELETE", "url": "{{productBaseUrl}}/products/{{productId}}"}},
+        {"name": "Eliminar producto físicamente", "request": {"method": "DELETE", "url": "{{productBaseUrl}}/products/{{productId}}/physical"}}
+      ]
+    },
+    {
+      "name": "Integración",
+      "item": [
+        {
+          "name": "Cliente con productos",
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Respuesta compuesta', () => pm.response.to.have.status(200));", "pm.test('Incluye cliente y productos', () => { const body = pm.response.json(); pm.expect(body).to.have.property('customer'); pm.expect(body).to.have.property('products'); });"]}}],
+          "request": {"method": "GET", "url": "{{customerBaseUrl}}/customers/{{customerId}}/products"}
+        }
+      ]
+    },
+    {
+      "name": "Casos de error",
+      "item": [
+        {
+          "name": "Cliente inexistente - 404",
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Devuelve 404', () => pm.response.to.have.status(404));"]}}],
+          "request": {"method": "GET", "url": "{{customerBaseUrl}}/customers/999999"}
+        },
+        {
+          "name": "Cuenta inválida - 400",
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Devuelve 400', () => pm.response.to.have.status(400));"]}}],
+          "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"cbu\":\"123\",\"alias\":\"\",\"customerId\":0}", "options": {"raw": {"language": "json"}}}, "url": "{{productBaseUrl}}/products/accounts"}
+        },
+        {
+          "name": "CBU duplicado - 409",
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Devuelve 409', () => pm.response.to.have.status(409));"]}}],
+          "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"cbu\": \"1234567890123456789012\",\n  \"alias\": \"alias.duplicado\",\n  \"customerId\": {{customerId}}\n}", "options": {"raw": {"language": "json"}}}, "url": "{{productBaseUrl}}/products/accounts"}
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {"key": "customerBaseUrl", "value": "http://localhost:8081"},
+    {"key": "productBaseUrl", "value": "http://localhost:8082"},
+    {"key": "customerId", "value": "1"},
+    {"key": "productId", "value": "1"}
+  ]
+}
