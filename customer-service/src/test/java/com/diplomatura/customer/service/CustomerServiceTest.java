@@ -9,6 +9,8 @@ import com.diplomatura.customer.entity.IndividualCustomer;
 import com.diplomatura.customer.enums.CustomerType;
 import com.diplomatura.customer.exception.CustomerNotFoundException;
 import com.diplomatura.customer.mapper.CustomerMapper;
+import com.diplomatura.customer.mapper.IndividualCustomerMapper;
+import com.diplomatura.customer.mapper.LegalEntityCustomerMapper;
 import com.diplomatura.customer.repository.CustomerRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,7 +34,10 @@ class CustomerServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new CustomerService(repository, new CustomerMapper(), productClient);
+        CustomerMapper mapper = new CustomerMapper(List.of(
+                new IndividualCustomerMapper(),
+                new LegalEntityCustomerMapper()));
+        service = new CustomerService(repository, mapper, productClient);
     }
 
     @Test
