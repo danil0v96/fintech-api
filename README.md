@@ -58,15 +58,9 @@ export DB_PASSWORD="tu_contraseña"
 
 Las URLs JDBC se encuentran en `config-repo/customer-service.yml` y `config-repo/product-service.yml`. Hibernate usa `ddl-auto: update` localmente. Los tests activan H2 y `create-drop` automáticamente.
 
-## Config Server y branches
+## Config Server
 
-Config Server consulta este mismo repositorio remoto y busca dentro de `config-repo/`. En `main` no hace falta indicar una etiqueta. Para probar una branch que ya fue publicada:
-
-```bash
-export CONFIG_GIT_LABEL=feature/tp-final-microservicios
-```
-
-La branch debe existir en el repositorio remoto para que Config Server pueda clonarla. También se puede cambiar la URL del servidor mediante `CONFIG_SERVER_URL`.
+Config Server consulta este mismo repositorio remoto, lee la configuración desde la rama `main` y busca los archivos dentro de `config-repo/`.
 
 ## Compilación y tests
 
