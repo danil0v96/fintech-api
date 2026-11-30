@@ -5,6 +5,7 @@ import com.diplomatura.product.entity.Account;
 import com.diplomatura.product.enums.ProductStatus;
 import com.diplomatura.product.exception.CbuAlreadyExistsException;
 import com.diplomatura.product.exception.ProductNotFoundException;
+import com.diplomatura.product.mapper.AccountMapper;
 import com.diplomatura.product.mapper.ProductMapper;
 import com.diplomatura.product.repository.AccountRepository;
 import com.diplomatura.product.repository.ProductRepository;
@@ -31,7 +32,8 @@ class ProductServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new ProductService(productRepository, accountRepository, new ProductMapper());
+        service = new ProductService(productRepository, accountRepository,
+                new ProductMapper(List.of(new AccountMapper())));
     }
 
     @Test
