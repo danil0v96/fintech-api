@@ -7,6 +7,7 @@ import com.diplomatura.product.entity.Product;
 import com.diplomatura.product.enums.ProductStatus;
 import com.diplomatura.product.exception.CbuAlreadyExistsException;
 import com.diplomatura.product.exception.ProductNotFoundException;
+import com.diplomatura.product.mapper.AccountMapper;
 import com.diplomatura.product.mapper.ProductMapper;
 import com.diplomatura.product.repository.AccountRepository;
 import com.diplomatura.product.repository.ProductRepository;
@@ -19,11 +20,14 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final AccountRepository accountRepository;
     private final ProductMapper mapper;
+    private final AccountMapper accountMapper;
 
-    public ProductService(ProductRepository productRepository, AccountRepository accountRepository, ProductMapper mapper) {
+    public ProductService(ProductRepository productRepository, AccountRepository accountRepository,
+                          ProductMapper mapper, AccountMapper accountMapper) {
         this.productRepository = productRepository;
         this.accountRepository = accountRepository;
         this.mapper = mapper;
+        this.accountMapper = accountMapper;
     }
 
     public List<ProductResponse> findAll() {
@@ -42,7 +46,7 @@ public class ProductService {
         if (accountRepository.existsByCbu(request.cbu())) {
             throw new CbuAlreadyExistsException(request.cbu());
         }
-        Account account = new Account(request.cbu(), request.alias(), request.customerId());
+        Account account = accountMapper.toEntity(request);
         return mapper.toResponse(accountRepository.save(account));
     }
 

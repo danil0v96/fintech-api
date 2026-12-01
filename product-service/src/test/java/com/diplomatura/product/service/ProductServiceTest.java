@@ -32,8 +32,9 @@ class ProductServiceTest {
 
     @BeforeEach
     void setUp() {
+        AccountMapper accountMapper = new AccountMapper();
         service = new ProductService(productRepository, accountRepository,
-                new ProductMapper(List.of(new AccountMapper())));
+                new ProductMapper(List.of(accountMapper)), accountMapper);
     }
 
     @Test

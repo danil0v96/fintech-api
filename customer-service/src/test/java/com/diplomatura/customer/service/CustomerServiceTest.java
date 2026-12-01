@@ -34,10 +34,12 @@ class CustomerServiceTest {
 
     @BeforeEach
     void setUp() {
+        IndividualCustomerMapper individualMapper = new IndividualCustomerMapper();
+        LegalEntityCustomerMapper legalEntityMapper = new LegalEntityCustomerMapper();
         CustomerMapper mapper = new CustomerMapper(List.of(
-                new IndividualCustomerMapper(),
-                new LegalEntityCustomerMapper()));
-        service = new CustomerService(repository, mapper, productClient);
+                individualMapper,
+                legalEntityMapper));
+        service = new CustomerService(repository, mapper, individualMapper, legalEntityMapper, productClient);
     }
 
     @Test
